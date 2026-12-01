@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>정보 수업 진도표</title>
+<title>Class Progress</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style id="css">
@@ -53,6 +53,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs button[aria-pressed=true]{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
 .tabs .hint{color:var(--sub);font-size:14px;margin-left:auto}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+#tableWrap{overflow:auto;max-height:max(420px,calc(100vh - 110px))}
+thead th{box-shadow:0 1px 0 var(--line)}
+thead th.wk,thead th.pl{z-index:3}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:820px;table-layout:fixed}
 th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;text-align:left}
 th:last-child,td:last-child{border-right:0}
@@ -117,7 +120,7 @@ footer.band{color:var(--sub);font-size:13px;padding-top:0}
 <body>
 <header class="band">
   <div>
-    <h1>정보 수업 진도표</h1>
+    <h1>Class Progress</h1>
     <div class="meta" id="meta">불러오는 중…</div>
   </div>
   <div class="tools">
@@ -218,7 +221,7 @@ function renderTable(){
     $('#tableWrap').innerHTML=`<table>${head}<tbody>${S.plan.map((p,k)=>`<tr><th class="pl"><span class="n">${k+1}</span>${esc(p.t)}</th>${cls.map((c,i)=>{const w=done[i][p.id];
       return `<td class="pc">${w?`<span class="done" style="background:${col(i)}">${w}주차</span>`:k===nx[i]?`<span class="next" style="color:${col(i)}">다음</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
   }
-  if(firstScroll){firstScroll=false;if(ui&&ui.y!=null){requestAnimationFrame(()=>{scrollTo(0,ui.y);if(ui.sx!=null)$('#tableWrap').scrollLeft=ui.sx})}else if(tab==='week'){const r=$('#curRow');if(r)requestAnimationFrame(()=>{const wrap=$('#tableWrap');wrap.scrollTop=0})}}
+  if(firstScroll){firstScroll=false;if(ui&&ui.y!=null){requestAnimationFrame(()=>{scrollTo(0,ui.y);const wr=$('#tableWrap');if(ui.sx!=null)wr.scrollLeft=ui.sx;if(ui.sy!=null)wr.scrollTop=ui.sy})}else if(tab==='week')toCur(false)}
 }
 
 /* ---------- saving ---------- */
@@ -228,9 +231,9 @@ function commit(msg){S.saved=Date.now();try{localStorage.setItem(LS,JSON.stringi
   if(canPublish){pending=true;setStatus();clearTimeout(timer);timer=setTimeout(flush,2500)}else setStatus()}
 function anyOpen(){return $('#dlg').open||$('#cf').open}
 function buildDoc(){const json=JSON.stringify(S).replace(/</g,'\\u003c');
-  return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>정보 수업 진도표</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">\n<style id="css">'+$('#css').textContent+'</style>\n</head>\n<body>'+BODY+'<script id="data" type="application/json">'+json+'<\/script>\n<script id="main">'+$('#main').textContent+'<\/script>\n</body>\n</html>'}
+  return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Class Progress</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">\n<style id="css">'+$('#css').textContent+'</style>\n</head>\n<body>'+BODY+'<script id="data" type="application/json">'+json+'<\/script>\n<script id="main">'+$('#main').textContent+'<\/script>\n</body>\n</html>'}
 async function flush(){if(!pending||!canPublish)return;if(anyOpen()){clearTimeout(timer);timer=setTimeout(flush,1500);return}
-  try{sessionStorage.setItem(LS+'-ui',JSON.stringify({tab,y:scrollY,sx:$('#tableWrap').scrollLeft}))}catch(e){}
+  try{sessionStorage.setItem(LS+'-ui',JSON.stringify({tab,y:scrollY,sx:$('#tableWrap').scrollLeft,sy:$('#tableWrap').scrollTop}))}catch(e){}
   try{await artifact.publish(buildDoc());pending=false;setStatus()}
   catch(e){pending=false;const c=e&&e.code;if(c==='not_granted'||c==='not_writer'){canPublish=false;toast('이 화면에서는 이 브라우저에만 저장돼요')}else if(c!=='conflict'){toast('저장이 잠시 안 됐어요. 이 브라우저에는 남아 있어요')}setStatus()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&pending&&!anyOpen()){clearTimeout(timer);flush()}});
@@ -315,7 +318,7 @@ function csv(){const cls=S.set.classes,q=v=>'"'+String(v).replace(/"/g,'""')+'"'
   let out=[['주차','기간','주차 메모',...cls.map(c=>c+'반')].map(q).join(',')];
   for(let w=1;w<=S.set.weeks;w++){out.push([w+'주차',range(w),S.wn[w]||'',...cls.map(c=>{const r=S.rec[key(w,c)];if(!r)return'';return r.s.map((s,j)=>`${j+1}) ${s.off?'[결강] ':''}${s.t||pt(s.p)}`).join(' / ')+(r.m?` (메모: ${r.m})`:'')})].map(q).join(','))}
   return '﻿'+out.join('\r\n')}
-async function dl(name,data){if(!downloads){toast('이 화면에서는 파일 저장을 할 수 없어요');return}
+async function dl(name,data){if(!downloads){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('파일을 저장했어요')}catch(e){toast('이 화면에서는 파일 저장을 할 수 없어요')}return}
   try{await downloads.save({filename:name,data});toast('파일을 저장했어요')}catch(e){if(e&&e.code!=='declined')toast('파일 저장이 안 됐어요')}}
 function openData(){const d=$('#dlg'),stamp=new Date().toISOString().slice(0,10);
   d.innerHTML=`<div class="dbody"><div class="dh">백업과 내보내기</div>
@@ -338,7 +341,8 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#tableWrap').addEventListener('click',e=>{const td=e.target.closest('td.cell');if(td){openCell(+td.dataset.w,td.dataset.c);return}const th=e.target.closest('th.wk[data-w]');if(th)openWeek(+th.dataset.w)});
 $('#tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.matches('td.cell')){e.preventDefault();openCell(+t.dataset.w,t.dataset.c)}else if(t.matches('th.wk[data-w]')){e.preventDefault();openWeek(+t.dataset.w)}});
 $('#tWeek').onclick=()=>{tab='week';render()};$('#tPlan').onclick=()=>{tab='plan';render()};
-$('#tNow').onclick=()=>{if(tab!=='week'){tab='week';render()}const r=$('#curRow');if(r){const wrap=$('#tableWrap');r.scrollIntoView({block:'center',behavior:'smooth'})}else toast('지금은 학기 기간이 아니에요')};
+function toCur(smooth){const r=$('#curRow'),wr=$('#tableWrap');if(!r)return false;requestAnimationFrame(()=>{const h=wr.querySelector('thead').offsetHeight;wr.scrollTo({top:Math.max(0,r.offsetTop-h-8),behavior:smooth?'smooth':'auto'})});return true}
+$('#tNow').onclick=()=>{if(tab!=='week'){tab='week';render()}if(toCur(true))$('#tableWrap').scrollIntoView({block:'nearest',behavior:'smooth'});else toast('지금은 학기 기간이 아니에요')};
 $('#bPlan').onclick=openPlan;$('#bSet').onclick=openSet;$('#bData').onclick=openData;
 const BODY=(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script').forEach(s=>s.remove());['#dlg','#cf'].forEach(s=>{const x=b.querySelector(s);if(x)x.innerHTML=''});const m=b.querySelector('#meta');if(m)m.textContent='불러오는 중…';return b.innerHTML})();
 render();setStatus();
