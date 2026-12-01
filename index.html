@@ -54,6 +54,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs .hint{color:var(--sub);font-size:14px;margin-left:auto}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 #tableWrap{overflow:auto;max-height:max(420px,calc(100vh - 110px))}
+@media(min-width:900px){#tableWrap{overflow:visible;max-height:none}#tableWrap table{border-radius:14px}thead th:first-child{border-top-left-radius:14px}thead th:last-child{border-top-right-radius:14px}}
 thead th{box-shadow:0 1px 0 var(--line)}
 thead th.wk,thead th.pl{z-index:3}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:820px;table-layout:fixed}
@@ -341,8 +342,9 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#tableWrap').addEventListener('click',e=>{const td=e.target.closest('td.cell');if(td){openCell(+td.dataset.w,td.dataset.c);return}const th=e.target.closest('th.wk[data-w]');if(th)openWeek(+th.dataset.w)});
 $('#tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.matches('td.cell')){e.preventDefault();openCell(+t.dataset.w,t.dataset.c)}else if(t.matches('th.wk[data-w]')){e.preventDefault();openWeek(+t.dataset.w)}});
 $('#tWeek').onclick=()=>{tab='week';render()};$('#tPlan').onclick=()=>{tab='plan';render()};
-function toCur(smooth){const r=$('#curRow'),wr=$('#tableWrap');if(!r)return false;requestAnimationFrame(()=>{const h=wr.querySelector('thead').offsetHeight;wr.scrollTo({top:Math.max(0,r.offsetTop-h-8),behavior:smooth?'smooth':'auto'})});return true}
-$('#tNow').onclick=()=>{if(tab!=='week'){tab='week';render()}if(toCur(true))$('#tableWrap').scrollIntoView({block:'nearest',behavior:'smooth'});else toast('지금은 학기 기간이 아니에요')};
+function toCur(smooth){const r=$('#curRow'),wr=$('#tableWrap');if(!r)return false;requestAnimationFrame(()=>{const h=wr.querySelector('thead').offsetHeight,b=smooth?'smooth':'auto';
+  if(getComputedStyle(wr).overflowY==='visible'){scrollTo({top:Math.max(0,r.getBoundingClientRect().top+scrollY-h-8),behavior:b})}else{wr.scrollTo({top:Math.max(0,r.offsetTop-h-8),behavior:b});wr.scrollIntoView({block:'nearest',behavior:b})}});return true}
+$('#tNow').onclick=()=>{if(tab!=='week'){tab='week';render()}if(!toCur(true))toast('지금은 학기 기간이 아니에요')};
 $('#bPlan').onclick=openPlan;$('#bSet').onclick=openSet;$('#bData').onclick=openData;
 const BODY=(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script').forEach(s=>s.remove());['#dlg','#cf'].forEach(s=>{const x=b.querySelector(s);if(x)x.innerHTML=''});const m=b.querySelector('#meta');if(m)m.textContent='불러오는 중…';return b.innerHTML})();
 render();setStatus();
