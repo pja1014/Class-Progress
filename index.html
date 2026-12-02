@@ -84,10 +84,23 @@ tr.cur td.cell:hover{background:light-dark(#ffec70,#5a521c)}
 .memo{font-size:12px;color:var(--sub);margin-top:4px;border-top:1px dotted var(--line);padding-top:3px;overflow-wrap:anywhere}
 .ab{font-size:12px;color:var(--warn);margin-top:4px;overflow-wrap:anywhere}
 .ab b{font-weight:700}
-a.ppt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid currentColor;color:var(--c3);text-decoration:none;margin-left:6px;white-space:nowrap;vertical-align:1px}
+a.ppt,button.ppt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid currentColor;color:var(--c3);text-decoration:none;margin-left:6px;white-space:nowrap;vertical-align:1px}
 a.ppt:hover{background:var(--c3);color:#fff}
-a.pptbig{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;min-height:30px;padding:0 10px;border-radius:8px;background:var(--c3);color:#fff;text-decoration:none;margin-top:4px;white-space:nowrap}
-a.pptbig:hover{filter:brightness(1.1)}
+button.ppt{min-height:0;background:transparent;font-family:inherit;cursor:pointer}
+button.ppt.lf{color:var(--c2)}button.ppt.lf:hover{background:var(--c2);color:#fff}
+a.pptbig,button.pptbig{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;min-height:30px;padding:0 10px;border-radius:8px;background:var(--c3);color:#fff;text-decoration:none;margin-top:4px;white-space:nowrap}
+a.pptbig:hover,button.pptbig:hover{filter:brightness(1.1)}
+button.pptbig{border:0;font-family:inherit;cursor:pointer}button.pptbig.lf{background:var(--c2)}
+.qb{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.lfrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.lfrow button{min-height:34px;font-size:13px;padding:0 10px}
+.lfrow .fn{color:var(--c2);font-weight:500;overflow-wrap:anywhere}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}
+.crumb button{min-height:32px;padding:0 8px;font-size:14px}
+.flist{display:grid;gap:2px;max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
+.flist button{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;border:0;border-radius:8px;min-height:40px;white-space:normal;width:100%}
+.flist button .pth{color:var(--sub);font-size:12px;margin-left:auto;padding-left:8px}
+.flist .ic{flex:none;width:22px;text-align:center}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 a.btn[hidden]{display:none}
 .urlrow{display:flex;gap:6px}
@@ -127,7 +140,7 @@ textarea{min-height:70px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .toast.on{opacity:1}
 footer.band{color:var(--sub);font-size:13px;padding-top:0}
-@media(max-width:600px){.lane{grid-template-columns:52px minmax(0,1fr);gap:8px}.lane .gap{grid-column:2;text-align:left;margin-top:-4px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:center}.lane .gap a.pptbig{margin-top:0}.two{grid-template-columns:1fr}.row{grid-template-columns:36px minmax(0,1fr)}.row .x{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.tabs .hint{margin-left:0;width:100%}header.band{align-items:flex-start}}
+@media(max-width:600px){.lane{grid-template-columns:52px minmax(0,1fr);gap:8px}.lane .gap{grid-column:2;text-align:left;margin-top:-4px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:center}.lane .gap .pptbig{margin-top:0}.qb{justify-content:flex-start}.two{grid-template-columns:1fr}.row{grid-template-columns:36px minmax(0,1fr)}.row .x{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.tabs .hint{margin-left:0;width:100%}header.band{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -138,6 +151,7 @@ footer.band{color:var(--sub);font-size:13px;padding-top:0}
   </div>
   <div class="tools">
     <span class="status local" id="status"><i></i><span>이 브라우저에 저장</span></span>
+    <button id="bFolder">수업 자료</button>
     <button id="bPlan">차시 계획</button>
     <button id="bSet">설정</button>
     <button id="bData">백업</button>
@@ -153,9 +167,10 @@ footer.band{color:var(--sub);font-size:13px;padding-top:0}
   </div>
   <div class="scroll" id="tableWrap"></div>
 </section>
-<footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요. PPT 링크는 구글 드라이브·원드라이브·캔바처럼 인터넷 주소가 있는 파일만 열 수 있어요.</footer>
+<footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요. PPT 링크는 인터넷 주소가 있는 파일용이고, 노트북에 있는 자료는 위의 수업 자료 버튼으로 폴더를 연결해서 열어요.</footer>
 <dialog id="dlg"></dialog>
 <dialog id="cf"></dialog>
+<dialog id="fd"></dialog>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status"></div>
 <script id="data" type="application/json">{"v":1,"saved":0,"seq":1,"set":{"term":"2026학년도 2학기","start":"2026-08-17","weeks":20,"per":2,"classes":["1-1","1-2","1-3","1-4","1-5","1-6"]},"plan":[],"rec":{},"wn":{}}</script>
@@ -178,6 +193,10 @@ const pt=id=>{const i=pos(id);return i<0?'':S.plan[i].t};
 const fixUrl=u=>{u=String(u||'').trim();if(!u)return'';if(/^https?:\/\//i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return''};
 const pu=id=>{const i=pos(id);return i<0?'':fixUrl(S.plan[i].u)};
 const link=s=>fixUrl(s.u)||pu(s.p);
+const pf=id=>{const i=pos(id);return i<0?'':(S.plan[i].f||'')};
+const lf=s=>s.f||pf(s.p);
+const fname=p=>String(p||'').split('/').pop();
+const lfB=(p,label='자료',cls='ppt')=>p?`<button type="button" class="${cls} lf" data-lf="${esc(p)}" title="${esc(p)}">${label}</button>`:'';
 const pptA=(u,label='PPT',cls='ppt')=>u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" title="새 탭에서 열기">${label} ↗</a>`:'';
 const D=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const mon0=()=>{const d=D(S.set.start||'2026-08-17');d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
@@ -215,17 +234,22 @@ function renderBoard(){
     const p=pr[i],v=val(p),pct=Math.min(100,v/max*100),g=top-v;
     const lbl=usePlan?(p.r>=0?`${p.r+1}/${P}차시 · ${esc(p.last)}`:'계획 차시 기록 없음'):`${p.n}차시 진행`;
     const nu=quickLink(c,p,usePlan);
-    const btn=nu?pptA(nu.u,nu.l,'pptbig'):'';
+    const nf=quickFile(c,p,usePlan);
+    const bb=(nu?pptA(nu.u,nu.l,'pptbig'):'')+(nf?lfB(nf.f,nf.l,'pptbig'):'');const btn=bb?`<span class="qb">${bb}</span>`:'';
     const gap=!any?`<span class="gap">${btn||'—'}</span>`:g===0?`<span class="gap lead"><b>가장 앞</b>${btn}</span>`:`<span class="gap late"><span><b>${g}차시</b> 늦음</span>${btn}</span>`;
     return `<div class="lane"><div class="tag" style="background:${col(i)}">${esc(c)}</div>
       <div class="rail" style="--step:${100/max}%" title="${esc(c)}반 ${lbl}"><div class="fill" style="width:${pct}%;background:${col(i)}"></div>${usePlan?'<div class="ticks"></div>':''}<div class="lbl">${lbl}</div></div>${gap}</div>`}).join('');
 }
+function quickFile(c,p,usePlan){
+  if(usePlan||S.plan.length){const nx=S.plan[p.r+1];if(nx&&nx.f)return{f:nx.f,l:'다음 차시 자료'}}
+  for(let w=S.set.weeks;w>=1;w--){const ss=sessions(w,c);for(let j=ss.length-1;j>=0;j--){if(ss[j].off)continue;const f=lf(ss[j]);if(f)return{f,l:'최근 자료'}}}
+  return null}
 function quickLink(c,p,usePlan){
   if(usePlan||S.plan.length){const nx=S.plan[p.r+1];const u=nx&&pu(nx.id);if(u)return{u,l:'다음 차시 PPT'}}
   for(let w=S.set.weeks;w>=1;w--){const ss=sessions(w,c);for(let j=ss.length-1;j>=0;j--){if(ss[j].off)continue;const u=link(ss[j]);if(u)return{u,l:'최근 PPT'}}}
   return null}
 function sessHTML(list,i){return list.map((s,j)=>{const t=s.t||pt(s.p)||'';const pn=pos(s.p)>=0&&s.t?`<span class="pn">계획 ${pos(s.p)+1}</span>`:pos(s.p)>=0?`<span class="pn">· ${pos(s.p)+1}차시</span>`:'';
-  return `<div class="ss${s.off?' off':''}"><span class="k" style="background:${col(i)}">${j+1}</span><span class="tx">${s.off?'결강 ':''}${esc(t)}${pn}${pptA(link(s))}</span></div>`}).join('')}
+  return `<div class="ss${s.off?' off':''}"><span class="k" style="background:${col(i)}">${j+1}</span><span class="tx">${s.off?'결강 ':''}${esc(t)}${pn}${pptA(link(s))}${lfB(lf(s))}</span></div>`}).join('')}
 function abHTML(ab){return ab?`<div class="ab"><b>결석</b> ${esc(ab)}</div>`:''}
 function renderTable(){
   const cls=S.set.classes,cw=curWeek();
@@ -242,7 +266,7 @@ function renderTable(){
     if(!S.plan.length){$('#tableWrap').innerHTML=`<div class="blank">아직 차시 계획이 없어요.<br><br><button class="pri" id="bPlan2">차시 계획 만들기</button></div>`;$('#bPlan2').onclick=openPlan;return}
     const done=cls.map(c=>{const m={};for(let w=1;w<=S.set.weeks;w++)for(const s of sessions(w,c)){if(s.off)continue;if(s.p&&!(s.p in m))m[s.p]=w}return m});
     const nx=cls.map(c=>progress(c).r+1);
-    $('#tableWrap').innerHTML=`<table>${head}<tbody>${S.plan.map((p,k)=>`<tr><th class="pl"><span class="n">${k+1}</span>${esc(p.t)}${pptA(pu(p.id))}</th>${cls.map((c,i)=>{const w=done[i][p.id];
+    $('#tableWrap').innerHTML=`<table>${head}<tbody>${S.plan.map((p,k)=>`<tr><th class="pl"><span class="n">${k+1}</span>${esc(p.t)}${pptA(pu(p.id))}${lfB(p.f)}</th>${cls.map((c,i)=>{const w=done[i][p.id];
       return `<td class="pc">${w?`<span class="done" style="background:${col(i)}">${w}주차</span>`:k===nx[i]?`<span class="next" style="color:${col(i)}">다음</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
   }
   if(firstScroll){firstScroll=false;if(ui&&ui.y!=null){requestAnimationFrame(()=>{scrollTo(0,ui.y);const wr=$('#tableWrap');if(ui.sx!=null)wr.scrollLeft=ui.sx;if(ui.sy!=null)wr.scrollTop=ui.sy})}else if(tab==='week')toCur(false)}
@@ -253,7 +277,7 @@ function setStatus(){const st=$('#status');st.className='status'+(pending?' wait
   st.querySelector('span').textContent=pending?'저장 중…':canPublish?'저장됨 · 어느 기기에서 열어도 같아요':'이 브라우저에만 저장 · 가끔 백업해 주세요'}
 function commit(msg){S.saved=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}render();if(msg)toast(msg);
   if(canPublish){pending=true;setStatus();clearTimeout(timer);timer=setTimeout(flush,2500)}else setStatus()}
-function anyOpen(){return $('#dlg').open||$('#cf').open}
+function anyOpen(){return $('#dlg').open||$('#cf').open||$('#fd').open}
 function buildDoc(){const json=JSON.stringify(S).replace(/</g,'\\u003c');
   return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Class Progress</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">\n<style id="css">'+$('#css').textContent+'</style>\n</head>\n<body>'+BODY+'<script id="data" type="application/json">'+json+'<\/script>\n<script id="main">'+$('#main').textContent+'<\/script>\n</body>\n</html>'}
 async function flush(){if(!pending||!canPublish)return;if(anyOpen()){clearTimeout(timer);timer=setTimeout(flush,1500);return}
@@ -285,7 +309,7 @@ function openCell(w,c){
   $('#cx').onclick=()=>d.close();
   const save=()=>{draft.m=$('#memo').value.trim();draft.ab=$('#ab').value.trim();
     if(draft.s.some(x=>(x.u||'').trim()&&!fixUrl(x.u))){toast('PPT 링크는 https:// 로 시작하는 인터넷 주소만 넣을 수 있어요');return false}
-    const s=draft.s.filter(x=>x.p||x.t.trim()||x.off||(x.u||'').trim()).map(x=>{const o={p:x.p,t:x.t.trim(),off:!!x.off};const u=fixUrl(x.u);if(u&&u!==pu(x.p))o.u=u;return o});
+    const s=draft.s.filter(x=>x.p||x.t.trim()||x.off||(x.u||'').trim()||x.f).map(x=>{const o={p:x.p,t:x.t.trim(),off:!!x.off};const u=fixUrl(x.u);if(u&&u!==pu(x.p))o.u=u;if(x.f&&x.f!==pf(x.p))o.f=x.f;return o});
     if(s.length||draft.m||draft.ab){const o={s,m:draft.m};if(draft.ab)o.ab=draft.ab;S.rec[key(w,c)]=o}else delete S.rec[key(w,c)];d.close();commit('저장했어요');return true};
   $('#sv').onclick=save;
   if($('#sNext'))$('#sNext').onclick=()=>{if(save())openCell(w,S.set.classes[ci(c)+1])};
@@ -296,13 +320,16 @@ function drawRows(i){
   $('#rows').innerHTML=draft.s.map((s,j)=>`<div class="row"><div class="k" style="background:${s.off?'var(--sub)':col(i)}">${j+1}</div>
     <div class="f">${S.plan.length?`<select data-j="${j}" data-f="p" aria-label="${j+1}차시 계획">${opts(s.p)}</select>`:''}
     <input data-j="${j}" data-f="t" value="${esc(s.t)}" placeholder="${esc(pt(s.p)||'수업 주제 (예: 비트맵 용량 계산)')}" aria-label="${j+1}차시 수업 주제">
-    <div class="urlrow"><input data-j="${j}" data-f="u" type="url" inputmode="url" value="${esc(s.u||'')}" placeholder="${pu(s.p)?'차시 계획의 PPT 링크를 써요 (바꾸려면 붙여넣기)':'PPT 링크 붙여넣기 (선택)'}" aria-label="${j+1}차시 PPT 링크"><a class="btn" data-open="${j}" target="_blank" rel="noopener"${link(s)?` href="${esc(link(s))}"`:' hidden'}>열기 ↗</a></div></div>
+    <div class="urlrow"><input data-j="${j}" data-f="u" type="url" inputmode="url" value="${esc(s.u||'')}" placeholder="${pu(s.p)?'차시 계획의 PPT 링크를 써요 (바꾸려면 붙여넣기)':'PPT 링크 붙여넣기 (선택)'}" aria-label="${j+1}차시 PPT 링크"><a class="btn" data-open="${j}" target="_blank" rel="noopener"${link(s)?` href="${esc(link(s))}"`:' hidden'}>열기 ↗</a></div>
+    <div class="lfrow">${lf(s)?`<span class="fn">📁 ${esc(fname(lf(s)))}</span>${s.f?'':'<span class="note">차시 계획의 자료</span>'}${lfB(lf(s),'열기','btn')}<button type="button" data-pick="${j}">바꾸기</button>${s.f?`<button type="button" class="ghost" data-unpick="${j}">빼기</button>`:''}`:`<button type="button" data-pick="${j}">📁 노트북 폴더에서 자료 고르기</button>`}</div></div>
     <div class="x"><label class="ck"><input type="checkbox" data-j="${j}" data-f="off"${s.off?' checked':''}>결강</label><button class="ghost" data-del="${j}" aria-label="${j+1}차시 빼기">빼기</button></div></div>`).join('')||'<div class="note">차시가 없어요. 아래에서 추가해 주세요.</div>';
   $('#rows').querySelectorAll('[data-f]').forEach(el=>{el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{const j=+el.dataset.j,f=el.dataset.f;
     draft.s[j][f]=el.type==='checkbox'?el.checked:el.value;
     if(f==='u'){const a=$('#rows').querySelector(`[data-open="${j}"]`),u=link(draft.s[j]);if(u){a.href=u;a.hidden=false}else{a.removeAttribute('href');a.hidden=true}return}
     if(f!=='t')drawRows(i)})});
   $('#rows').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{draft.s.splice(+b.dataset.del,1);drawRows(i)});
+  $('#rows').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>openFolder(f=>{draft.s[+b.dataset.pick].f=f;drawRows(i)}));
+  $('#rows').querySelectorAll('[data-unpick]').forEach(b=>b.onclick=()=>{draft.s[+b.dataset.unpick].f='';drawRows(i)});
 }
 function openWeek(w){const d=$('#dlg');
   d.innerHTML=`<div class="dbody"><div class="dh">${w}주차 메모</div><div class="dsub">${range(w)} · 모든 반에 함께 보여요</div>
@@ -324,10 +351,12 @@ function openPlan(){pdraft=S.plan.map(p=>({...p}));const d=$('#dlg');
   $('#pbulk').onclick=()=>{const ls=$('#bulk').value.split('\n').map(s=>s.trim()).filter(Boolean);ls.forEach(l=>{const m=l.match(/^(.*?)[\s|,]*(https?:\/\/\S+)\s*$/);m&&m[1].trim()?pdraft.push({id:nid(),t:m[1].trim(),u:m[2]}):pdraft.push({id:nid(),t:l})});$('#bulk').value='';drawPlan();toast(ls.length+'개 차시를 붙였어요')};
   $('#cx').onclick=()=>d.close();
   $('#sv').onclick=()=>{if(pdraft.some(p=>(p.u||'').trim()&&!fixUrl(p.u))){toast('PPT 링크는 https:// 로 시작하는 인터넷 주소만 넣을 수 있어요');return}
-    S.plan=pdraft.filter(p=>p.t.trim()).map(p=>{const o={id:p.id,t:p.t.trim()};const u=fixUrl(p.u);if(u)o.u=u;return o});d.close();commit('차시 계획을 저장했어요')}}
+    S.plan=pdraft.filter(p=>p.t.trim()).map(p=>{const o={id:p.id,t:p.t.trim()};const u=fixUrl(p.u);if(u)o.u=u;if(p.f)o.f=p.f;return o});d.close();commit('차시 계획을 저장했어요')}}
 function drawPlan(){const L=$('#plist');
-  L.innerHTML=pdraft.map((p,k)=>`<div class="prow"><span class="n">${k+1}</span><div class="pf"><input data-k="${k}" data-f="t" value="${esc(p.t)}" placeholder="차시 주제" aria-label="${k+1}차시 주제"><div class="urlrow"><input data-k="${k}" data-f="u" type="url" inputmode="url" value="${esc(p.u||'')}" placeholder="PPT 링크 (선택)" aria-label="${k+1}차시 PPT 링크"></div></div><span class="b"><button data-u="${k}" aria-label="위로">↑</button><button data-dn="${k}" aria-label="아래로">↓</button><button data-x="${k}" aria-label="지우기">×</button></span></div>`).join('')||'<div class="note">아직 비어 있어요.</div>';
+  L.innerHTML=pdraft.map((p,k)=>`<div class="prow"><span class="n">${k+1}</span><div class="pf"><input data-k="${k}" data-f="t" value="${esc(p.t)}" placeholder="차시 주제" aria-label="${k+1}차시 주제"><div class="urlrow"><input data-k="${k}" data-f="u" type="url" inputmode="url" value="${esc(p.u||'')}" placeholder="PPT 링크 (선택)" aria-label="${k+1}차시 PPT 링크"></div><div class="lfrow">${p.f?`<span class="fn">📁 ${esc(fname(p.f))}</span><button type="button" data-pk="${k}">바꾸기</button><button type="button" class="ghost" data-upk="${k}">빼기</button>`:`<button type="button" data-pk="${k}">📁 폴더에서 자료 고르기</button>`}</div></div><span class="b"><button data-u="${k}" aria-label="위로">↑</button><button data-dn="${k}" aria-label="아래로">↓</button><button data-x="${k}" aria-label="지우기">×</button></span></div>`).join('')||'<div class="note">아직 비어 있어요.</div>';
   L.querySelectorAll('input[data-f]').forEach(el=>el.oninput=()=>pdraft[+el.dataset.k][el.dataset.f]=el.value);
+  L.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>openFolder(f=>{pdraft[+b.dataset.pk].f=f;drawPlan()}));
+  L.querySelectorAll('[data-upk]').forEach(b=>b.onclick=()=>{delete pdraft[+b.dataset.upk].f;drawPlan()});
   const mv=(a,b)=>{if(b<0||b>=pdraft.length)return;[pdraft[a],pdraft[b]]=[pdraft[b],pdraft[a]];drawPlan()};
   L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>mv(+b.dataset.u,+b.dataset.u-1));
   L.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
@@ -368,15 +397,72 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     if(await ask('백업 파일로 지금 기록을 바꿀까요?','바꾸기')){S={v:1,seq:o.seq||1,set:o.set,plan:o.plan||[],rec:o.rec||{},wn:o.wn||{},saved:0};commit('백업을 불러왔어요')}}
   catch(err){toast('진도표 백업 파일이 아니에요')}};
 
+/* ---------- 수업 자료 폴더 ---------- */
+const FS=!!window.showDirectoryPicker;let ROOT=null,fdPath=[],fdPick=null,fdCache=null;
+function idb(mode,fn){return new Promise((res,rej)=>{const r=indexedDB.open('class-progress-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error)}catch(e){rej(e)}};r.onerror=()=>rej(r.error)})}
+async function getRoot(ask){if(!FS)return null;if(!ROOT){try{ROOT=await idb('readonly',s=>s.get('root'))||null}catch(e){}}if(!ROOT)return null;
+  let p='prompt';try{p=await ROOT.queryPermission({mode:'read'})}catch(e){}if(p!=='granted'&&ask){try{p=await ROOT.requestPermission({mode:'read'})}catch(e){}}return p==='granted'?ROOT:null}
+async function pickRoot(){try{const h=await showDirectoryPicker({id:'class-progress',mode:'read'});ROOT=h;fdCache=null;fdPath=[];try{await idb('readwrite',s=>s.put(h,'root'))}catch(e){}return h}catch(e){return null}}
+const VIEW=/\.(pdf|png|jpe?g|gif|webp|svg|txt|mp4|webm|mp3|m4a|wav)$/i;
+const icon=n=>/\.(pptx?|key|odp)$/i.test(n)?'📊':/\.pdf$/i.test(n)?'📕':/\.(png|jpe?g|gif|webp|svg)$/i.test(n)?'🖼️':/\.(mp4|webm|mov|mp3|m4a|wav)$/i.test(n)?'🎬':/\.(hwpx?|docx?)$/i.test(n)?'📝':/\.(xlsx?|csv)$/i.test(n)?'📗':'📄';
+async function openLocal(path){
+  if(!FS){toast('이 기능은 노트북의 크롬이나 엣지에서 쓸 수 있어요');return}
+  const win=VIEW.test(path)?window.open('about:blank','_blank'):null;
+  try{const r=await getRoot(true);if(!r){if(win)win.close();toast('먼저 수업 자료 폴더를 연결해 주세요');openFolder();return}
+    const parts=path.split('/');let d=r;for(let i=0;i<parts.length-1;i++)d=await d.getDirectoryHandle(parts[i]);
+    const f=await(await d.getFileHandle(parts[parts.length-1])).getFile(),url=URL.createObjectURL(f);
+    if(win)win.location.href=url;else{const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast(f.name+' 여는 중이에요. 크롬 다운로드 표시에서 눌러 주세요')}
+    setTimeout(()=>URL.revokeObjectURL(url),120000)}
+  catch(e){if(win)win.close();toast('파일을 찾지 못했어요. 이름이나 위치가 바뀌었는지 확인해 주세요')}}
+async function listDir(h){const out=[];for await(const [n,x] of h.entries()){if(/^(\.|~\$)/.test(n)||/^(desktop\.ini|thumbs\.db)$/i.test(n))continue;out.push({n,h:x,dir:x.kind==='directory'})}
+  return out.sort((a,b)=>(b.dir-a.dir)||a.n.localeCompare(b.n,'ko',{numeric:true}))}
+async function walk(){if(fdCache)return fdCache;const all=[];const go=async(h,pre,dep)=>{if(dep>5||all.length>3000)return;for(const e of await listDir(h)){const p=pre?pre+'/'+e.n:e.n;if(e.dir)await go(e.h,p,dep+1);else all.push({n:e.n,p})}};await go(ROOT,'',0);return fdCache=all}
+async function openFolder(pick){fdCache=null;fdPick=typeof pick==='function'?pick:null;const d=$('#fd');
+  const shell=body=>{d.innerHTML=`<div class="dbody"><div class="dh">${fdPick?'수업 자료 고르기':'수업 자료'}</div>${body}</div><div class="acts"><button id="fdX">닫기</button></div>`;$('#fdX').onclick=()=>d.close()};
+  if(!FS){shell('<div class="dsub">이 화면에서는 노트북 폴더를 열 수 없어요. 노트북의 크롬이나 엣지에서 이 앱을 열어 주세요.</div>');if(!d.open)d.showModal();return}
+  const r=await getRoot(false);
+  if(!r){const had=!!ROOT;
+    shell(`<div class="dsub">${had?'크롬을 새로 켜면 보안 때문에 폴더를 다시 허용해야 해요. 아래 버튼을 누르고 허용을 골라 주세요.':'노트북의 수업 자료 폴더를 한 번 연결해 두면 여기서 파일을 바로 열 수 있어요. 파일은 노트북 밖으로 나가지 않아요.'}</div>
+      ${had?'<button class="pri" id="fdAllow">폴더 열기 허용하기</button>':''}<button ${had?'':'class="pri" '}id="fdPick">${had?'다른 폴더 연결하기':'수업 자료 폴더 연결하기'}</button>
+      <div class="note">허용 창에서 "방문할 때마다 허용"이 보이면 그걸 고르세요. 다음부터는 묻지 않아요.</div>`);
+    if(!d.open)d.showModal();
+    if($('#fdAllow'))$('#fdAllow').onclick=async()=>{if(await getRoot(true))drawFolder()};
+    $('#fdPick').onclick=async()=>{if(await pickRoot()){drawFolder();toast('폴더를 연결했어요')}};return}
+  if(!d.open)d.showModal();drawFolder()}
+async function drawFolder(){const d=$('#fd');if(!fdPath.length||fdPath[0].h!==ROOT)fdPath=[{n:ROOT.name,h:ROOT}];
+  const cur=fdPath[fdPath.length-1].h,rel=fdPath.slice(1).map(x=>x.n);
+  d.innerHTML=`<div class="dbody"><div class="dh">${fdPick?'수업 자료 고르기':'수업 자료'}</div>
+    <div class="crumb">${fdPath.map((x,k)=>`${k?'<span>›</span>':''}<button class="ghost" data-cr="${k}">${k?'':'📁 '}${esc(x.n)}</button>`).join('')}</div>
+    <input id="fdQ" type="search" placeholder="파일 이름으로 찾기 (하위 폴더까지)" aria-label="파일 찾기">
+    <div class="flist" id="fdL"><div class="note" style="padding:8px">불러오는 중…</div></div>
+    ${fdPick?'<div class="note">이 차시에 쓸 파일을 눌러 주세요.</div>':'<div class="note">PDF·그림·영상은 새 탭에서 열리고, PPT·한글 파일은 크롬 다운로드 표시를 눌러 열어요. 이때 열리는 건 복사본이라 고친 내용은 원본에 저장되지 않아요.</div>'}</div>
+    <div class="acts"><button class="sp" id="fdCh">다른 폴더 연결</button><button id="fdX">닫기</button></div>`;
+  $('#fdX').onclick=()=>d.close();
+  $('#fdCh').onclick=async()=>{if(await pickRoot()){drawFolder();toast('폴더를 바꿨어요')}};
+  d.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{fdPath=fdPath.slice(0,+b.dataset.cr+1);drawFolder()});
+  const row=(ic,name,attr,sub)=>`<button ${attr}><span class="ic">${ic}</span><span>${esc(name)}</span>${sub?`<span class="pth">${esc(sub)}</span>`:''}</button>`;
+  const choose=p=>{if(fdPick){const f=fdPick;fdPick=null;d.close();f(p)}else openLocal(p)};
+  let items=[];
+  const bind=()=>{$('#fdL').querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{const e=items[+b.dataset.dir];fdPath.push({n:e.n,h:e.h});drawFolder()});
+    $('#fdL').querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>choose(b.dataset.fp))};
+  try{items=await listDir(cur)}catch(e){$('#fdL').innerHTML='<div class="note" style="padding:8px">폴더를 읽지 못했어요. 닫았다가 다시 열어 주세요.</div>';return}
+  const showDir=()=>{$('#fdL').innerHTML=items.map((e,k)=>e.dir?row('📁',e.n,`data-dir="${k}"`):row(icon(e.n),e.n,`data-fp="${esc(rel.concat(e.n).join('/'))}"`)).join('')||'<div class="note" style="padding:8px">비어 있는 폴더예요.</div>';bind()};
+  showDir();
+  let t=null;$('#fdQ').oninput=e=>{clearTimeout(t);const q=e.target.value.trim().toLowerCase();if(!q){showDir();return}
+    t=setTimeout(async()=>{const all=await walk();const hit=all.filter(x=>x.n.toLowerCase().includes(q)).slice(0,200);
+      $('#fdL').innerHTML=hit.map(x=>row(icon(x.n),x.n,`data-fp="${esc(x.p)}"`,x.p.includes('/')?x.p.slice(0,x.p.lastIndexOf('/')):'')).join('')||'<div class="note" style="padding:8px">찾는 파일이 없어요.</div>';bind()},250)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lf]');if(!b)return;e.preventDefault();e.stopPropagation();openLocal(b.dataset.lf)},true);
+
 /* ---------- events ---------- */
 $('#tableWrap').addEventListener('click',e=>{if(e.target.closest('a'))return;const td=e.target.closest('td.cell');if(td){openCell(+td.dataset.w,td.dataset.c);return}const th=e.target.closest('th.wk[data-w]');if(th)openWeek(+th.dataset.w)});
-$('#tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.closest('a'))return;if(t.matches('td.cell')){e.preventDefault();openCell(+t.dataset.w,t.dataset.c)}else if(t.matches('th.wk[data-w]')){e.preventDefault();openWeek(+t.dataset.w)}});
+$('#tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.closest('a,button'))return;if(t.matches('td.cell')){e.preventDefault();openCell(+t.dataset.w,t.dataset.c)}else if(t.matches('th.wk[data-w]')){e.preventDefault();openWeek(+t.dataset.w)}});
 $('#tWeek').onclick=()=>{tab='week';render()};$('#tPlan').onclick=()=>{tab='plan';render()};
 function toCur(smooth){const r=$('#curRow'),wr=$('#tableWrap');if(!r)return false;requestAnimationFrame(()=>{const h=wr.querySelector('thead').offsetHeight,b=smooth?'smooth':'auto';
   if(getComputedStyle(wr).overflowY==='visible'){scrollTo({top:Math.max(0,r.getBoundingClientRect().top+scrollY-h-8),behavior:b})}else{wr.scrollTo({top:Math.max(0,r.offsetTop-h-8),behavior:b});wr.scrollIntoView({block:'nearest',behavior:b})}});return true}
 $('#tNow').onclick=()=>{if(tab!=='week'){tab='week';render()}if(!toCur(true))toast('지금은 학기 기간이 아니에요')};
-$('#bPlan').onclick=openPlan;$('#bSet').onclick=openSet;$('#bData').onclick=openData;
-const BODY=(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script').forEach(s=>s.remove());['#dlg','#cf'].forEach(s=>{const x=b.querySelector(s);if(x)x.innerHTML=''});const m=b.querySelector('#meta');if(m)m.textContent='불러오는 중…';return b.innerHTML})();
+$('#bFolder').onclick=()=>openFolder();$('#bPlan').onclick=openPlan;$('#bSet').onclick=openSet;$('#bData').onclick=openData;
+const BODY=(()=>{const b=document.body.cloneNode(true);b.querySelectorAll('script').forEach(s=>s.remove());['#dlg','#cf','#fd'].forEach(s=>{const x=b.querySelector(s);if(x)x.innerHTML=''});const m=b.querySelector('#meta');if(m)m.textContent='불러오는 중…';return b.innerHTML})();
 render();setStatus();
 if(window.claude&&window.claude.use){
   window.claude.use('artifact').then(a=>{if(a){artifact=a;canPublish=true;setStatus();if(local&&local.saved>(embedded.saved||0)){pending=true;setStatus();timer=setTimeout(flush,1500)}}}).catch(()=>{});
