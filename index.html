@@ -36,14 +36,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .board{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,28px);background:linear-gradient(180deg,var(--soft),var(--bg) 70%)}
 .board h2{font-size:clamp(24px,3.4vw,32px);text-wrap:balance}
 .board p.lead{margin:6px 0 18px;color:var(--sub)}
-.lane{display:grid;grid-template-columns:64px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.lane{display:grid;grid-template-columns:64px minmax(0,1fr) 170px;gap:14px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
 .lane:first-of-type{border-top:0}
 .tag{font-family:"Do Hyeon",sans-serif;font-size:22px;color:#fff;border-radius:8px;text-align:center;padding:4px 0}
 .rail{position:relative;height:30px;border-radius:15px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
 .rail .fill{position:absolute;inset:0 auto 0 0;border-radius:15px;opacity:.9;transition:width .5s ease}
 .rail .ticks{position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--step) - 1px),light-dark(rgba(0,0,0,.12),rgba(255,255,255,.14)) calc(var(--step) - 1px) var(--step))}
 .rail .lbl{position:absolute;left:12px;top:0;bottom:0;display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;right:8px;text-shadow:0 0 3px var(--bg)}
-.gap{font-size:14px;text-align:right}
+.gap{font-size:14px;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
 .gap b{font-size:18px}
 .gap.late{color:var(--warn)}
 .gap.lead{color:var(--c2)}
@@ -82,6 +82,18 @@ tr.cur td.cell:hover{background:light-dark(#ffec70,#5a521c)}
 .ss.off .tx{color:var(--sub);text-decoration:line-through}
 .ss.off .k{background:var(--sub)!important}
 .memo{font-size:12px;color:var(--sub);margin-top:4px;border-top:1px dotted var(--line);padding-top:3px;overflow-wrap:anywhere}
+.ab{font-size:12px;color:var(--warn);margin-top:4px;overflow-wrap:anywhere}
+.ab b{font-weight:700}
+a.ppt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;border:1px solid currentColor;color:var(--c3);text-decoration:none;margin-left:6px;white-space:nowrap;vertical-align:1px}
+a.ppt:hover{background:var(--c3);color:#fff}
+a.pptbig{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;min-height:30px;padding:0 10px;border-radius:8px;background:var(--c3);color:#fff;text-decoration:none;margin-top:4px;white-space:nowrap}
+a.pptbig:hover{filter:brightness(1.1)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a.btn[hidden]{display:none}
+.urlrow{display:flex;gap:6px}
+.urlrow input{font-size:14px;min-height:38px;padding:6px 10px}
+.urlrow a.btn{min-height:38px;font-size:14px;padding:0 12px;background:var(--c3);color:#fff;border-color:var(--c3)}
+.prow .pf{display:grid;gap:4px}
 .empty{color:var(--sub);font-size:13px}
 tr.cur .empty{color:var(--ink);opacity:.6}
 td.pc{padding:8px 10px;font-size:14px;text-align:center;min-width:88px}
@@ -115,7 +127,7 @@ textarea{min-height:70px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnInk);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 .toast.on{opacity:1}
 footer.band{color:var(--sub);font-size:13px;padding-top:0}
-@media(max-width:600px){.lane{grid-template-columns:52px minmax(0,1fr);gap:8px}.lane .gap{grid-column:2;text-align:left;margin-top:-4px}.two{grid-template-columns:1fr}.row{grid-template-columns:36px minmax(0,1fr)}.row .x{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.tabs .hint{margin-left:0;width:100%}header.band{align-items:flex-start}}
+@media(max-width:600px){.lane{grid-template-columns:52px minmax(0,1fr);gap:8px}.lane .gap{grid-column:2;text-align:left;margin-top:-4px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:center}.lane .gap a.pptbig{margin-top:0}.two{grid-template-columns:1fr}.row{grid-template-columns:36px minmax(0,1fr)}.row .x{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.tabs .hint{margin-left:0;width:100%}header.band{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -141,7 +153,7 @@ footer.band{color:var(--sub);font-size:13px;padding-top:0}
   </div>
   <div class="scroll" id="tableWrap"></div>
 </section>
-<footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요.</footer>
+<footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요. PPT 링크는 구글 드라이브·원드라이브·캔바처럼 인터넷 주소가 있는 파일만 열 수 있어요.</footer>
 <dialog id="dlg"></dialog>
 <dialog id="cf"></dialog>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -163,6 +175,10 @@ const ci=c=>S.set.classes.indexOf(c);
 const key=(w,c)=>w+'|'+c;
 const pos=id=>id?S.plan.findIndex(p=>p.id===id):-1;
 const pt=id=>{const i=pos(id);return i<0?'':S.plan[i].t};
+const fixUrl=u=>{u=String(u||'').trim();if(!u)return'';if(/^https?:\/\//i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u))return'https://'+u;return''};
+const pu=id=>{const i=pos(id);return i<0?'':fixUrl(S.plan[i].u)};
+const link=s=>fixUrl(s.u)||pu(s.p);
+const pptA=(u,label='PPT',cls='ppt')=>u?`<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" title="새 탭에서 열기">${label} ↗</a>`:'';
 const D=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const mon0=()=>{const d=D(S.set.start||'2026-08-17');d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
 const wkDate=(w,add)=>{const d=mon0();d.setDate(d.getDate()+(w-1)*7+add);return d};
@@ -198,12 +214,19 @@ function renderBoard(){
   $('#board').innerHTML=`<h2>${esc(title)}</h2><p class="lead">${lead}</p>`+cls.map((c,i)=>{
     const p=pr[i],v=val(p),pct=Math.min(100,v/max*100),g=top-v;
     const lbl=usePlan?(p.r>=0?`${p.r+1}/${P}차시 · ${esc(p.last)}`:'계획 차시 기록 없음'):`${p.n}차시 진행`;
-    const gap=!any?'<span class="gap">—</span>':g===0?'<span class="gap lead"><b>가장 앞</b></span>':`<span class="gap late"><b>${g}차시</b> 늦음</span>`;
+    const nu=quickLink(c,p,usePlan);
+    const btn=nu?pptA(nu.u,nu.l,'pptbig'):'';
+    const gap=!any?`<span class="gap">${btn||'—'}</span>`:g===0?`<span class="gap lead"><b>가장 앞</b>${btn}</span>`:`<span class="gap late"><span><b>${g}차시</b> 늦음</span>${btn}</span>`;
     return `<div class="lane"><div class="tag" style="background:${col(i)}">${esc(c)}</div>
       <div class="rail" style="--step:${100/max}%" title="${esc(c)}반 ${lbl}"><div class="fill" style="width:${pct}%;background:${col(i)}"></div>${usePlan?'<div class="ticks"></div>':''}<div class="lbl">${lbl}</div></div>${gap}</div>`}).join('');
 }
+function quickLink(c,p,usePlan){
+  if(usePlan||S.plan.length){const nx=S.plan[p.r+1];const u=nx&&pu(nx.id);if(u)return{u,l:'다음 차시 PPT'}}
+  for(let w=S.set.weeks;w>=1;w--){const ss=sessions(w,c);for(let j=ss.length-1;j>=0;j--){if(ss[j].off)continue;const u=link(ss[j]);if(u)return{u,l:'최근 PPT'}}}
+  return null}
 function sessHTML(list,i){return list.map((s,j)=>{const t=s.t||pt(s.p)||'';const pn=pos(s.p)>=0&&s.t?`<span class="pn">계획 ${pos(s.p)+1}</span>`:pos(s.p)>=0?`<span class="pn">· ${pos(s.p)+1}차시</span>`:'';
-  return `<div class="ss${s.off?' off':''}"><span class="k" style="background:${col(i)}">${j+1}</span><span class="tx">${s.off?'결강 ':''}${esc(t)}${pn}</span></div>`}).join('')}
+  return `<div class="ss${s.off?' off':''}"><span class="k" style="background:${col(i)}">${j+1}</span><span class="tx">${s.off?'결강 ':''}${esc(t)}${pn}${pptA(link(s))}</span></div>`}).join('')}
+function abHTML(ab){return ab?`<div class="ab"><b>결석</b> ${esc(ab)}</div>`:''}
 function renderTable(){
   const cls=S.set.classes,cw=curWeek();
   $('#hint').textContent=tab==='week'?'칸을 누르면 수업 내용을 적을 수 있어요. 주차 이름을 누르면 시험·행사 메모를 달 수 있어요.':'각 반이 계획한 차시를 몇 주차에 했는지 보여줘요. 점선은 그 반이 다음에 할 차시예요.';
@@ -212,14 +235,14 @@ function renderTable(){
     let rows='';
     for(let w=1;w<=S.set.weeks;w++){const note=S.wn[w]||'';
       rows+=`<tr class="${w===cw?'cur':''}${note?' noted':''}"${w===cw?' id="curRow"':''}><th class="wk" tabindex="0" data-w="${w}"><span class="n">${w}주차</span><span class="d">${range(w)}</span>${note?`<span class="note">${esc(note)}</span>`:''}</th>`+
-      cls.map((c,i)=>{const r=S.rec[key(w,c)];const body=r&&(r.s.length||r.m)?sessHTML(r.s,i)+(r.m?`<div class="memo">${esc(r.m)}</div>`:''):`<span class="empty">${w===cw?'+ 이번 주 기록':'+'}</span>`;
+      cls.map((c,i)=>{const r=S.rec[key(w,c)];const body=r&&(r.s.length||r.m||r.ab)?sessHTML(r.s,i)+abHTML(r.ab)+(r.m?`<div class="memo">${esc(r.m)}</div>`:''):`<span class="empty">${w===cw?'+ 이번 주 기록':'+'}</span>`;
         return `<td class="cell" tabindex="0" data-w="${w}" data-c="${esc(c)}" aria-label="${w}주차 ${esc(c)}반">${body}</td>`}).join('')+'</tr>'}
     $('#tableWrap').innerHTML=`<table>${head}<tbody>${rows}</tbody></table>`;
   }else{
     if(!S.plan.length){$('#tableWrap').innerHTML=`<div class="blank">아직 차시 계획이 없어요.<br><br><button class="pri" id="bPlan2">차시 계획 만들기</button></div>`;$('#bPlan2').onclick=openPlan;return}
     const done=cls.map(c=>{const m={};for(let w=1;w<=S.set.weeks;w++)for(const s of sessions(w,c)){if(s.off)continue;if(s.p&&!(s.p in m))m[s.p]=w}return m});
     const nx=cls.map(c=>progress(c).r+1);
-    $('#tableWrap').innerHTML=`<table>${head}<tbody>${S.plan.map((p,k)=>`<tr><th class="pl"><span class="n">${k+1}</span>${esc(p.t)}</th>${cls.map((c,i)=>{const w=done[i][p.id];
+    $('#tableWrap').innerHTML=`<table>${head}<tbody>${S.plan.map((p,k)=>`<tr><th class="pl"><span class="n">${k+1}</span>${esc(p.t)}${pptA(pu(p.id))}</th>${cls.map((c,i)=>{const w=done[i][p.id];
       return `<td class="pc">${w?`<span class="done" style="background:${col(i)}">${w}주차</span>`:k===nx[i]?`<span class="next" style="color:${col(i)}">다음</span>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
   }
   if(firstScroll){firstScroll=false;if(ui&&ui.y!=null){requestAnimationFrame(()=>{scrollTo(0,ui.y);const wr=$('#tableWrap');if(ui.sx!=null)wr.scrollLeft=ui.sx;if(ui.sy!=null)wr.scrollTop=ui.sy})}else if(tab==='week')toCur(false)}
@@ -245,34 +268,40 @@ function ask(msg,ok='확인'){return new Promise(res=>{const d=$('#cf');d.innerH
 let draft=null;
 function openCell(w,c){
   const i=ci(c),r=S.rec[key(w,c)];
-  if(r){draft={s:r.s.map(s=>({...s})),m:r.m||''}}
-  else{const nx=progress(c).r+1;draft={s:Array.from({length:S.set.per},(_,j)=>({p:(S.plan[nx+j]||{}).id||'',t:'',off:false})),m:''}}
+  if(r){draft={s:r.s.map(s=>({u:'',...s})),m:r.m||'',ab:r.ab||''}}
+  else{const nx=progress(c).r+1;draft={s:Array.from({length:S.set.per},(_,j)=>({p:(S.plan[nx+j]||{}).id||'',t:'',u:'',off:false})),m:'',ab:''}}
   const others=S.set.classes.filter(o=>o!==c&&sessions(w,o).length);
   const d=$('#dlg');
   d.innerHTML=`<div class="dbody"><div class="dh"><span style="color:${col(i)}">${esc(c)}반</span> · ${w}주차</div>
     <div class="dsub">${range(w)}${S.wn[w]?' · '+esc(S.wn[w]):''}${!r&&S.plan.length?' · 지난 진도 다음 차시를 미리 골라 두었어요':''}</div>
     <div id="rows" style="display:grid;gap:8px"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="addS">+ 차시 추가</button>${others.length?`<select id="copyFrom" style="width:auto;flex:1"><option value="">다른 반 기록 가져오기</option>${others.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:''}</div>
+    <label class="fld"><span>결석 학생 (선택)</span><input id="ab" maxlength="200" placeholder="예: 3번 김민수, 12번 이서연 (2차시만)" value="${esc(draft.ab)}"></label>
     <label class="fld"><span>메모 (선택)</span><input id="memo" maxlength="120" placeholder="예: 수행평가 2명 미제출" value="${esc(draft.m)}"></label></div>
     <div class="acts">${r?'<button class="sp" id="clr">기록 지우기</button>':'<span class="sp"></span>'}<button id="cx">취소</button>${ci(c)<S.set.classes.length-1?'<button id="sNext">저장하고 다음 반</button>':''}<button class="pri" id="sv">저장</button></div>`;
   drawRows(i);d.showModal();
   $('#addS').onclick=()=>{draft.s.push({p:'',t:'',off:false});drawRows(i)};
   if($('#copyFrom'))$('#copyFrom').onchange=e=>{const o=e.target.value;if(!o)return;draft.s=sessions(w,o).map(s=>({...s}));drawRows(i);toast(o+'반 기록을 가져왔어요')};
   $('#cx').onclick=()=>d.close();
-  const save=()=>{draft.m=$('#memo').value.trim();const s=draft.s.filter(x=>x.p||x.t.trim()||x.off).map(x=>({p:x.p,t:x.t.trim(),off:!!x.off}));
-    if(s.length||draft.m)S.rec[key(w,c)]={s,m:draft.m};else delete S.rec[key(w,c)];d.close();commit('저장했어요')};
+  const save=()=>{draft.m=$('#memo').value.trim();draft.ab=$('#ab').value.trim();
+    if(draft.s.some(x=>(x.u||'').trim()&&!fixUrl(x.u))){toast('PPT 링크는 https:// 로 시작하는 인터넷 주소만 넣을 수 있어요');return false}
+    const s=draft.s.filter(x=>x.p||x.t.trim()||x.off||(x.u||'').trim()).map(x=>{const o={p:x.p,t:x.t.trim(),off:!!x.off};const u=fixUrl(x.u);if(u&&u!==pu(x.p))o.u=u;return o});
+    if(s.length||draft.m||draft.ab){const o={s,m:draft.m};if(draft.ab)o.ab=draft.ab;S.rec[key(w,c)]=o}else delete S.rec[key(w,c)];d.close();commit('저장했어요');return true};
   $('#sv').onclick=save;
-  if($('#sNext'))$('#sNext').onclick=()=>{save();openCell(w,S.set.classes[ci(c)+1])};
+  if($('#sNext'))$('#sNext').onclick=()=>{if(save())openCell(w,S.set.classes[ci(c)+1])};
   if($('#clr'))$('#clr').onclick=async()=>{d.close();if(await ask(`${w}주차 ${c}반 기록을 지울까요?`,'지우기')){delete S.rec[key(w,c)];commit('지웠어요')}};
 }
 function drawRows(i){
   const opts=p=>`<option value="">계획에서 고르지 않음</option>`+S.plan.map((x,k)=>`<option value="${esc(x.id)}"${x.id===p?' selected':''}>${k+1}. ${esc(x.t)}</option>`).join('');
   $('#rows').innerHTML=draft.s.map((s,j)=>`<div class="row"><div class="k" style="background:${s.off?'var(--sub)':col(i)}">${j+1}</div>
     <div class="f">${S.plan.length?`<select data-j="${j}" data-f="p" aria-label="${j+1}차시 계획">${opts(s.p)}</select>`:''}
-    <input data-j="${j}" data-f="t" value="${esc(s.t)}" placeholder="${esc(pt(s.p)||'수업 주제 (예: 비트맵 용량 계산)')}" aria-label="${j+1}차시 수업 주제"></div>
+    <input data-j="${j}" data-f="t" value="${esc(s.t)}" placeholder="${esc(pt(s.p)||'수업 주제 (예: 비트맵 용량 계산)')}" aria-label="${j+1}차시 수업 주제">
+    <div class="urlrow"><input data-j="${j}" data-f="u" type="url" inputmode="url" value="${esc(s.u||'')}" placeholder="${pu(s.p)?'차시 계획의 PPT 링크를 써요 (바꾸려면 붙여넣기)':'PPT 링크 붙여넣기 (선택)'}" aria-label="${j+1}차시 PPT 링크"><a class="btn" data-open="${j}" target="_blank" rel="noopener"${link(s)?` href="${esc(link(s))}"`:' hidden'}>열기 ↗</a></div></div>
     <div class="x"><label class="ck"><input type="checkbox" data-j="${j}" data-f="off"${s.off?' checked':''}>결강</label><button class="ghost" data-del="${j}" aria-label="${j+1}차시 빼기">빼기</button></div></div>`).join('')||'<div class="note">차시가 없어요. 아래에서 추가해 주세요.</div>';
   $('#rows').querySelectorAll('[data-f]').forEach(el=>{el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>{const j=+el.dataset.j,f=el.dataset.f;
-    draft.s[j][f]=el.type==='checkbox'?el.checked:el.value;if(f!=='t')drawRows(i)})});
+    draft.s[j][f]=el.type==='checkbox'?el.checked:el.value;
+    if(f==='u'){const a=$('#rows').querySelector(`[data-open="${j}"]`),u=link(draft.s[j]);if(u){a.href=u;a.hidden=false}else{a.removeAttribute('href');a.hidden=true}return}
+    if(f!=='t')drawRows(i)})});
   $('#rows').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{draft.s.splice(+b.dataset.del,1);drawRows(i)});
 }
 function openWeek(w){const d=$('#dlg');
@@ -285,19 +314,20 @@ let pdraft=null;
 function openPlan(){pdraft=S.plan.map(p=>({...p}));const d=$('#dlg');
   d.innerHTML=`<div class="dbody"><div class="dh">차시 계획</div><div class="dsub">수업할 순서대로 적어 두면 반끼리 진도를 정확히 비교할 수 있어요.</div>
     <div class="plist" id="plist"></div><button id="padd">+ 한 차시 추가</button>
-    <label class="fld"><span>여러 줄 한꺼번에 넣기</span><textarea id="bulk" placeholder="한 줄에 한 차시씩 적어요&#10;비트맵과 벡터&#10;픽셀과 해상도&#10;비트맵 용량 계산"></textarea></label>
+    <label class="fld"><span>여러 줄 한꺼번에 넣기</span><textarea id="bulk" placeholder="한 줄에 한 차시씩 적어요. 주제 뒤에 링크를 붙이면 PPT도 같이 들어가요&#10;비트맵과 벡터 https://docs.google.com/...&#10;픽셀과 해상도&#10;비트맵 용량 계산"></textarea></label>
     <button id="pbulk">아래 줄들을 계획 끝에 붙이기</button>
     <div class="note">계획에서 지운 차시는 기록에 주제 글자만 남고 진도 계산에서는 빠져요.</div></div>
     <div class="acts"><button id="cx">취소</button><button class="pri" id="sv">저장</button></div>`;
   drawPlan();d.showModal();
   const nid=()=>'p'+(S.seq++)+Date.now().toString(36).slice(-3);
-  $('#padd').onclick=()=>{pdraft.push({id:nid(),t:''});drawPlan();const ins=$('#plist').querySelectorAll('input');ins[ins.length-1].focus()};
-  $('#pbulk').onclick=()=>{const ls=$('#bulk').value.split('\n').map(s=>s.trim()).filter(Boolean);ls.forEach(t=>pdraft.push({id:nid(),t}));$('#bulk').value='';drawPlan();toast(ls.length+'개 차시를 붙였어요')};
+  $('#padd').onclick=()=>{pdraft.push({id:nid(),t:''});drawPlan();const ins=$('#plist').querySelectorAll('input[data-f=t]');ins[ins.length-1].focus()};
+  $('#pbulk').onclick=()=>{const ls=$('#bulk').value.split('\n').map(s=>s.trim()).filter(Boolean);ls.forEach(l=>{const m=l.match(/^(.*?)[\s|,]*(https?:\/\/\S+)\s*$/);m&&m[1].trim()?pdraft.push({id:nid(),t:m[1].trim(),u:m[2]}):pdraft.push({id:nid(),t:l})});$('#bulk').value='';drawPlan();toast(ls.length+'개 차시를 붙였어요')};
   $('#cx').onclick=()=>d.close();
-  $('#sv').onclick=()=>{S.plan=pdraft.filter(p=>p.t.trim()).map(p=>({id:p.id,t:p.t.trim()}));d.close();commit('차시 계획을 저장했어요')}}
+  $('#sv').onclick=()=>{if(pdraft.some(p=>(p.u||'').trim()&&!fixUrl(p.u))){toast('PPT 링크는 https:// 로 시작하는 인터넷 주소만 넣을 수 있어요');return}
+    S.plan=pdraft.filter(p=>p.t.trim()).map(p=>{const o={id:p.id,t:p.t.trim()};const u=fixUrl(p.u);if(u)o.u=u;return o});d.close();commit('차시 계획을 저장했어요')}}
 function drawPlan(){const L=$('#plist');
-  L.innerHTML=pdraft.map((p,k)=>`<div class="prow"><span class="n">${k+1}</span><input data-k="${k}" value="${esc(p.t)}" placeholder="차시 주제" aria-label="${k+1}차시 주제"><span class="b"><button data-u="${k}" aria-label="위로">↑</button><button data-dn="${k}" aria-label="아래로">↓</button><button data-x="${k}" aria-label="지우기">×</button></span></div>`).join('')||'<div class="note">아직 비어 있어요.</div>';
-  L.querySelectorAll('input').forEach(el=>el.oninput=()=>pdraft[+el.dataset.k].t=el.value);
+  L.innerHTML=pdraft.map((p,k)=>`<div class="prow"><span class="n">${k+1}</span><div class="pf"><input data-k="${k}" data-f="t" value="${esc(p.t)}" placeholder="차시 주제" aria-label="${k+1}차시 주제"><div class="urlrow"><input data-k="${k}" data-f="u" type="url" inputmode="url" value="${esc(p.u||'')}" placeholder="PPT 링크 (선택)" aria-label="${k+1}차시 PPT 링크"></div></div><span class="b"><button data-u="${k}" aria-label="위로">↑</button><button data-dn="${k}" aria-label="아래로">↓</button><button data-x="${k}" aria-label="지우기">×</button></span></div>`).join('')||'<div class="note">아직 비어 있어요.</div>';
+  L.querySelectorAll('input[data-f]').forEach(el=>el.oninput=()=>pdraft[+el.dataset.k][el.dataset.f]=el.value);
   const mv=(a,b)=>{if(b<0||b>=pdraft.length)return;[pdraft[a],pdraft[b]]=[pdraft[b],pdraft[a]];drawPlan()};
   L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>mv(+b.dataset.u,+b.dataset.u-1));
   L.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>mv(+b.dataset.dn,+b.dataset.dn+1));
@@ -316,8 +346,8 @@ function openSet(){const s=S.set,d=$('#dlg');
     const old=s.classes,rec={};for(const k in S.rec){const [w,c]=[k.slice(0,k.indexOf('|')),k.slice(k.indexOf('|')+1)];const oi=old.indexOf(c);const nc=oi>=0&&cls[oi]?cls[oi]:(cls.includes(c)?c:null);if(nc)rec[w+'|'+nc]=S.rec[k];else rec[k]=S.rec[k]}
     S.rec=rec;S.set={term:$('#sTerm').value.trim()||s.term,start:$('#sStart').value,weeks:Math.max(1,Math.min(30,+$('#sWeeks').value||20)),per:Math.max(1,Math.min(6,+$('#sPer').value||2)),classes:cls};d.close();commit('설정을 저장했어요')}}
 function csv(){const cls=S.set.classes,q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  let out=[['주차','기간','주차 메모',...cls.map(c=>c+'반')].map(q).join(',')];
-  for(let w=1;w<=S.set.weeks;w++){out.push([w+'주차',range(w),S.wn[w]||'',...cls.map(c=>{const r=S.rec[key(w,c)];if(!r)return'';return r.s.map((s,j)=>`${j+1}) ${s.off?'[결강] ':''}${s.t||pt(s.p)}`).join(' / ')+(r.m?` (메모: ${r.m})`:'')})].map(q).join(','))}
+  let out=[['주차','기간','주차 메모',...cls.map(c=>c+'반'),...cls.map(c=>c+'반 결석')].map(q).join(',')];
+  for(let w=1;w<=S.set.weeks;w++){out.push([w+'주차',range(w),S.wn[w]||'',...cls.map(c=>{const r=S.rec[key(w,c)];if(!r)return'';return r.s.map((s,j)=>`${j+1}) ${s.off?'[결강] ':''}${s.t||pt(s.p)}`).join(' / ')+(r.m?` (메모: ${r.m})`:'')}),...cls.map(c=>(S.rec[key(w,c)]||{}).ab||'')].map(q).join(','))}
   return '﻿'+out.join('\r\n')}
 async function dl(name,data){if(!downloads){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv':'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('파일을 저장했어요')}catch(e){toast('이 화면에서는 파일 저장을 할 수 없어요')}return}
   try{await downloads.save({filename:name,data});toast('파일을 저장했어요')}catch(e){if(e&&e.code!=='declined')toast('파일 저장이 안 됐어요')}}
@@ -339,8 +369,8 @@ $('#fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   catch(err){toast('진도표 백업 파일이 아니에요')}};
 
 /* ---------- events ---------- */
-$('#tableWrap').addEventListener('click',e=>{const td=e.target.closest('td.cell');if(td){openCell(+td.dataset.w,td.dataset.c);return}const th=e.target.closest('th.wk[data-w]');if(th)openWeek(+th.dataset.w)});
-$('#tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.matches('td.cell')){e.preventDefault();openCell(+t.dataset.w,t.dataset.c)}else if(t.matches('th.wk[data-w]')){e.preventDefault();openWeek(+t.dataset.w)}});
+$('#tableWrap').addEventListener('click',e=>{if(e.target.closest('a'))return;const td=e.target.closest('td.cell');if(td){openCell(+td.dataset.w,td.dataset.c);return}const th=e.target.closest('th.wk[data-w]');if(th)openWeek(+th.dataset.w)});
+$('#tableWrap').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(t.closest('a'))return;if(t.matches('td.cell')){e.preventDefault();openCell(+t.dataset.w,t.dataset.c)}else if(t.matches('th.wk[data-w]')){e.preventDefault();openWeek(+t.dataset.w)}});
 $('#tWeek').onclick=()=>{tab='week';render()};$('#tPlan').onclick=()=>{tab='plan';render()};
 function toCur(smooth){const r=$('#curRow'),wr=$('#tableWrap');if(!r)return false;requestAnimationFrame(()=>{const h=wr.querySelector('thead').offsetHeight,b=smooth?'smooth':'auto';
   if(getComputedStyle(wr).overflowY==='visible'){scrollTo({top:Math.max(0,r.getBoundingClientRect().top+scrollY-h-8),behavior:b})}else{wr.scrollTo({top:Math.max(0,r.offsetTop-h-8),behavior:b});wr.scrollIntoView({block:'nearest',behavior:b})}});return true}
