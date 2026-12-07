@@ -142,6 +142,9 @@ textarea{min-height:70px;resize:vertical}
 .toast.on{opacity:1}
 footer.band{color:var(--sub);font-size:13px;padding-top:0}
 @media(max-width:600px){.lane{grid-template-columns:52px minmax(0,1fr);gap:8px}.lane .gap{grid-column:2;text-align:left;margin-top:-4px;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:center}.lane .gap .pptbig{margin-top:0}.qb{justify-content:flex-start}.two{grid-template-columns:1fr}.row{grid-template-columns:36px minmax(0,1fr)}.row .x{grid-column:2;flex-direction:row;justify-content:space-between;align-items:center}.tabs .hint{margin-left:0;width:100%}header.band{align-items:flex-start}}
+.fab{position:fixed;right:20px;bottom:20px;z-index:50;min-height:52px;padding:0 20px;border-radius:999px;background:var(--btn);color:var(--btnInk);border:0;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.fab:hover{filter:brightness(1.15)}
+@media print{.fab{display:none}}
 </style>
 </head>
 <body>
@@ -169,6 +172,7 @@ footer.band{color:var(--sub);font-size:13px;padding-top:0}
   <div class="scroll" id="tableWrap"></div>
 </section>
 <footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요. PPT 링크는 인터넷 주소가 있는 파일용이고, 노트북에 있는 자료는 위의 수업 자료 버튼으로 폴더를 연결하면 PPT 원본이 바로 열려요.</footer>
+<button id="fabFolder" class="fab" type="button" title="수업 자료 폴더 열기">📁 수업 자료</button>
 <dialog id="dlg"></dialog>
 <dialog id="cf"></dialog>
 <dialog id="fd"></dialog>
@@ -490,5 +494,6 @@ if(window.claude&&window.claude.use){
 }
 }
 </script>
+<script>document.getElementById('fabFolder').addEventListener('click',()=>document.getElementById('bFolder').click());</script>
 </body>
 </html>
