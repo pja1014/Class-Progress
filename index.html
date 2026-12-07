@@ -94,6 +94,7 @@ button.pptbig{border:0;font-family:inherit;cursor:pointer}button.pptbig.lf{backg
 .qb{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
 .lfrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
 .lfrow button{min-height:34px;font-size:13px;padding:0 10px}
+.bp{display:grid;gap:6px;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px}
 .lfrow .fn{color:var(--c2);font-weight:500;overflow-wrap:anywhere}
 .crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}
 .crumb button{min-height:32px;padding:0 8px;font-size:14px}
@@ -167,7 +168,7 @@ footer.band{color:var(--sub);font-size:13px;padding-top:0}
   </div>
   <div class="scroll" id="tableWrap"></div>
 </section>
-<footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요. PPT 링크는 인터넷 주소가 있는 파일용이고, 노트북에 있는 자료는 위의 수업 자료 버튼으로 폴더를 연결해서 열어요.</footer>
+<footer class="band">반 색깔 띠의 길이는 차시 계획에서 어디까지 나갔는지를 보여줘요. 결강으로 표시한 차시는 진도에 세지 않아요. PPT 링크는 인터넷 주소가 있는 파일용이고, 노트북에 있는 자료는 위의 수업 자료 버튼으로 폴더를 연결하면 PPT 원본이 바로 열려요.</footer>
 <dialog id="dlg"></dialog>
 <dialog id="cf"></dialog>
 <dialog id="fd"></dialog>
@@ -406,7 +407,18 @@ async function getRoot(ask){if(!FS)return null;if(!ROOT){try{ROOT=await idb('rea
 async function pickRoot(){try{const h=await showDirectoryPicker({id:'class-progress',mode:'read'});ROOT=h;fdCache=null;fdPath=[];try{await idb('readwrite',s=>s.put(h,'root'))}catch(e){}return h}catch(e){return null}}
 const VIEW=/\.(pdf|png|jpe?g|gif|webp|svg|txt|mp4|webm|mp3|m4a|wav)$/i;
 const icon=n=>/\.(pptx?|key|odp)$/i.test(n)?'📊':/\.pdf$/i.test(n)?'📕':/\.(png|jpe?g|gif|webp|svg)$/i.test(n)?'🖼️':/\.(mp4|webm|mov|mp3|m4a|wav)$/i.test(n)?'🎬':/\.(hwpx?|docx?)$/i.test(n)?'📝':/\.(xlsx?|csv)$/i.test(n)?'📗':'📄';
+const OFF=n=>/\.(pptx?|ppsx?|pptm|potx?)$/i.test(n)?'ms-powerpoint':/\.(docx?|docm|rtf)$/i.test(n)?'ms-word':/\.(xlsx?|xlsm|csv)$/i.test(n)?'ms-excel':'';
+const getBase=()=>{try{return localStorage.getItem('cp-folder-path')||''}catch(e){return''}};
+const setBase=v=>{try{v?localStorage.setItem('cp-folder-path',v):localStorage.removeItem('cp-folder-path')}catch(e){}};
+const normBase=v=>v.trim().replace(/^"+|"+$/g,'').replace(/\\/g,'/').replace(/\/+$/,'');
+function fileUrl(rel){const b=normBase(getBase());if(!b)return'';const segs=(b+'/'+rel).split('/');
+  const enc=segs.map((x,k)=>(k===0&&/^[A-Za-z]:$/.test(x))?x:encodeURIComponent(x)).join('/');
+  return /^[A-Za-z]:\//.test(b)?'file:///'+enc:b.startsWith('//')?'file:'+enc:'file://'+enc}
+function launchOffice(path){const app=OFF(path),u=fileUrl(path);if(!app||!u)return false;
+  const a=document.createElement('a');a.href=app+':ofe|u|'+u;document.body.appendChild(a);a.click();a.remove();
+  toast(fname(path)+' 여는 중이에요. 처음 한 번은 "Microsoft PowerPoint 열기"를 눌러 주세요');return true}
 async function openLocal(path){
+  if(OFF(path)){if(launchOffice(path))return;toast('PPT를 바로 열려면 폴더 위치를 한 번 적어 주세요');openFolder();return}
   if(!FS){toast('이 기능은 노트북의 크롬이나 엣지에서 쓸 수 있어요');return}
   const win=VIEW.test(path)?window.open('about:blank','_blank'):null;
   try{const r=await getRoot(true);if(!r){if(win)win.close();toast('먼저 수업 자료 폴더를 연결해 주세요');openFolder();return}
@@ -430,15 +442,23 @@ async function openFolder(pick){fdCache=null;fdPick=typeof pick==='function'?pic
     if($('#fdAllow'))$('#fdAllow').onclick=async()=>{if(await getRoot(true))drawFolder()};
     $('#fdPick').onclick=async()=>{if(await pickRoot()){drawFolder();toast('폴더를 연결했어요')}};return}
   if(!d.open)d.showModal();drawFolder()}
+function drawBase(edit){const el=$('#fdBp');if(!el)return;const b=getBase();
+  if(b&&!edit){el.innerHTML=`<div class="lfrow"><span class="note">PPT 바로 열기 위치</span><span class="fn">${esc(b)}</span><button type="button" id="bpE">바꾸기</button></div>`;$('#bpE').onclick=()=>drawBase(true);return}
+  el.innerHTML=`<div class="note"><b>PPT를 바로 열려면 이 폴더의 위치를 한 번만 적어 주세요.</b> 파일 탐색기에서 수업 자료 폴더를 열고, 위쪽 주소창을 눌러 나온 글자를 복사해서 붙여 넣으면 돼요.</div>
+    <div class="lfrow"><input id="bpI" value="${esc(b)}" placeholder="예: C:\\Users\\teacher\\Desktop\\${esc(ROOT?ROOT.name:'수업자료')}" aria-label="수업 자료 폴더 위치" style="flex:1;min-width:200px"><button type="button" class="pri" id="bpS">저장</button>${b?'<button type="button" class="ghost" id="bpC">취소</button>':''}</div>`;
+  $('#bpS').onclick=()=>{const v=normBase($('#bpI').value);if(!v){setBase('');drawBase();return}
+    const last=v.split('/').pop();if(ROOT&&last!==ROOT.name&&!confirm(`적은 위치의 마지막 폴더 이름(${last})이 연결된 폴더 이름(${ROOT.name})과 달라요. 그래도 저장할까요?`))return;
+    setBase($('#bpI').value.trim().replace(/^"+|"+$/g,''));drawBase();toast('저장했어요. 이제 PPT를 누르면 바로 열려요')};
+  if($('#bpC'))$('#bpC').onclick=()=>drawBase()}
 async function drawFolder(){const d=$('#fd');if(!fdPath.length||fdPath[0].h!==ROOT)fdPath=[{n:ROOT.name,h:ROOT}];
   const cur=fdPath[fdPath.length-1].h,rel=fdPath.slice(1).map(x=>x.n);
   d.innerHTML=`<div class="dbody"><div class="dh">${fdPick?'수업 자료 고르기':'수업 자료'}</div>
     <div class="crumb">${fdPath.map((x,k)=>`${k?'<span>›</span>':''}<button class="ghost" data-cr="${k}">${k?'':'📁 '}${esc(x.n)}</button>`).join('')}</div>
     <input id="fdQ" type="search" placeholder="파일 이름으로 찾기 (하위 폴더까지)" aria-label="파일 찾기">
     <div class="flist" id="fdL"><div class="note" style="padding:8px">불러오는 중…</div></div>
-    ${fdPick?'<div class="note">이 차시에 쓸 파일을 눌러 주세요.</div>':'<div class="note">PDF·그림·영상은 새 탭에서 열리고, PPT·한글 파일은 크롬 다운로드 표시를 눌러 열어요. 이때 열리는 건 복사본이라 고친 내용은 원본에 저장되지 않아요.</div>'}</div>
+    ${fdPick?'<div class="note">이 차시에 쓸 파일을 눌러 주세요.</div>':`<div class="bp" id="fdBp"></div><div class="note">PPT·워드·엑셀은 노트북의 프로그램으로 원본이 바로 열려요. PDF·그림·영상은 새 탭에서 열리고, 한글 파일은 다운로드 표시를 눌러 열어요.</div>`}</div>
     <div class="acts"><button class="sp" id="fdCh">다른 폴더 연결</button><button id="fdX">닫기</button></div>`;
-  $('#fdX').onclick=()=>d.close();
+  $('#fdX').onclick=()=>d.close();drawBase();
   $('#fdCh').onclick=async()=>{if(await pickRoot()){drawFolder();toast('폴더를 바꿨어요')}};
   d.querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{fdPath=fdPath.slice(0,+b.dataset.cr+1);drawFolder()});
   const row=(ic,name,attr,sub)=>`<button ${attr}><span class="ic">${ic}</span><span>${esc(name)}</span>${sub?`<span class="pth">${esc(sub)}</span>`:''}</button>`;
